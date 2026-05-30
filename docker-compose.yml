@@ -1,48 +1,39 @@
-services:
 
+
+
+version: '3.8'
+
+services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: sqlserver
-
     restart: unless-stopped
-
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: "Anh@12345"
-
     ports:
       - "1433:1433"
-
     volumes:
       - sql_data:/var/opt/mssql
+    networks:
+      - migration-net
 
   webdt3:
     image: vuanh2004/webdt3:final
     container_name: webdt3
-
     restart: unless-stopped
-
     depends_on:
       - sqlserver
-
     environment:
       ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=QLTH;User Id=sa;Password=Anh@12345;TrustServerCertificate=True;Encrypt=False"
-
     ports:
-      - "9000:5254"
+      - "9000:5254" # Cổng Local dùng 9000
+    networks:
+      - migration-net
 
-  localstack:
-    image: localstack/localstack:2.3
-    container_name: localstack
-
-    restart: unless-stopped
-
-    ports:
-      - "4566:4566"
-
-    environment:
-      - SERVICES=s3
-      - DEBUG=1
+networks:
+  migration-net:
+    driver: bridge
 
 volumes:
   sql_data:
